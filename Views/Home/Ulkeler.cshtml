@@ -1,0 +1,158 @@
+@{
+    ViewData["Title"] = "Ülke Bulmaca Oyunu";
+}
+
+<style>
+    #game-wrapper {
+        position: relative;
+        width: 100%;
+        height: 75vh;
+        margin-top: 15px;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    #map {
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        background: #aad3df; 
+    }
+
+    #game-hud {
+        position: absolute;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(255, 255, 255, 0.95);
+        padding: 15px 30px;
+        border-radius: 30px;
+        z-index: 1000;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        text-align: center;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .target-text {
+        font-size: 24px;
+        font-weight: bold;
+        color: #1d1d1f;
+        margin: 0;
+    }
+
+    .score-text {
+        font-size: 14px;
+        color: #86868b;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .leaflet-interactive {
+        transition: fill 0.2s, fill-opacity 0.2s;
+    }
+</style>
+
+<div class="container-fluid px-4">
+    <div id="game-wrapper">
+        <div id="game-hud">
+            <p class="score-text">Skor: <span id="scoreVal">0</span></p>
+            <p class="target-text">Bul: <span id="targetCountryName" style="color: #0071e3;">Yükleniyor...</span></p>
+        </div>
+        <div id="map"></div>
+    </div>
+</div>
+
+@section Scripts {
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    const map = L.map('map', {
+        center: [20, 0],
+        zoom: 2,
+        minZoom: 2
+    });
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap',
+        subdomains: 'abcd',
+        maxZoom: 19
+    }).addTo(map);
+
+    let ulkeListesi = [];
+    let hedefUlke = null;
+    let skor = 0;
+
+    fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson')
+        .then(r => r.json())
+        .then(data => {
+            L.geoJSON(data, {
+                style: {
+                    color: '#ffffff', 
+                    weight: 1.5,
+                    fillColor: '#dce6f0',
+                    fillOpacity: 0.8
+                },
+                onEachFeature: (feature, layer) => {
+                    const countryName = feature.properties.name;
+                    
+                    if (!countryName) return;
+
+                    ulkeListesi.push({
+                        name: countryName,
+                        layer: layer
+                    });
+
+                    layer.on('click', () => {
+                        if(!hedefUlke) return;
+
+                        if (countryName === hedefUlke.name) {
+                            layer.setStyle({ fillColor: '#28a745', fillOpacity: 1 });
+                            skor += 10;
+                            document.getElementById('scoreVal').innerText = skor;
+                            
+                            ulkeListesi = ulkeListesi.filter(u => u.name !== countryName);
+                            yeniSoruSor();
+                        } else {
+                            const oldColor = layer.options.fillColor;
+                            layer.setStyle({ fillColor: '#dc3545', fillOpacity: 1 });
+                            
+                            setTimeout(() => {
+                                layer.setStyle({ fillColor: oldColor, fillOpacity: 0.8 });
+                            }, 400); 
+                        }
+                    });
+
+                    layer.on('mouseover', () => {
+                        if(layer.options.fillColor === '#dce6f0') {
+                            layer.setStyle({ fillOpacity: 1 });
+                        }
+                    });
+                    layer.on('mouseout', () => {
+                        if(layer.options.fillColor === '#dce6f0') {
+                            layer.setStyle({ fillOpacity: 0.8 });
+                        }
+                    });
+                }
+            }).addTo(map);
+
+            yeniSoruSor();
+        });
+
+    function yeniSoruSor() {
+        if (ulkeListesi.length === 0) {
+            document.getElementById('targetCountryName').innerText = "Tebrikler! Oyunu Bitirdin!";
+            document.getElementById('targetCountryName').style.color = "#28a745";
+            hedefUlke = null;
+            return;
+        }
+
+        const rastgeleIndex = Math.floor(Math.random() * ulkeListesi.length);
+        hedefUlke = ulkeListesi[rastgeleIndex];
+        
+        document.getElementById('targetCountryName').innerText = hedefUlke.name;
+    }
+</script>
+}

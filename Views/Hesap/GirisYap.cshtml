@@ -1,0 +1,33 @@
+@{
+    ViewData["Title"] = "Giriş Yap";
+}
+
+<div class="container mt-5" style="max-width: 400px;">
+    <div class="card shadow-sm" style="border-radius: 16px; border: none;">
+        <div class="card-body p-5">
+            <h3 class="text-center fw-bold mb-4">Hoş Geldiniz </h3>
+            
+            @if (ViewBag.Hata != null)
+            {
+                <div class="alert alert-danger" style="font-size: 13px;">@ViewBag.Hata</div>
+            }
+
+            <form asp-action="GirisYap" method="post">
+                <div class="mb-3">
+                    <label class="form-label" style="font-size: 13px; font-weight: 600;">E-Posta Adresi</label>
+                    <input type="email" name="email" class="form-control" required placeholder="ornek@posta.com">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" style="font-size: 13px; font-weight: 600;">Şifre</label>
+                    <input type="password" name="sifre" class="form-control" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn btn-primary w-100 fw-bold" style="border-radius: 8px;">Giriş Yap</button>
+            </form>
+            
+            <div class="text-center mt-4" style="font-size: 13px;">
+                <span class="text-muted">Hesabınız yok mu?</span> 
+                <a asp-action="KayitOl" class="text-primary text-decoration-none fw-bold">Hemen Kayıt Olun</a>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,163 @@
+@model IEnumerable<AtlasJournal.Models.KoleksiyonHaberi>
+
+@{
+    ViewData["Title"] = "Koleksiyonum ve Notlarım";
+}
+
+<style>
+    
+    .notes-container {
+        padding: 20px 0;
+        min-height: 75vh;
+    }
+
+    .saved-card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        border: 1px solid #eaeaea;
+        transition: transform 0.2s;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    [data-bs-theme="dark"] .saved-card {
+        background: #1e1e1f;
+        border-color: #3a3a3c;
+    }
+
+    .saved-card:hover {
+        transform: translateY(-4px);
+    }
+
+    .card-header-custom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    [data-bs-theme="dark"] .card-header-custom {
+        border-bottom-color: #2c2c2e;
+    }
+
+    .source-badge {
+        font-size: 11px;
+        font-weight: bold;
+        color: #0071e3;
+        background: rgba(0, 113, 227, 0.1);
+        padding: 4px 8px;
+        border-radius: 6px;
+    }
+
+    .collection-badge {
+        font-size: 11px;
+        color: #666;
+        background: #f0f0f0;
+        padding: 4px 8px;
+        border-radius: 6px;
+    }
+
+    .card-body-custom {
+        padding: 15px;
+        flex-grow: 1;
+    }
+
+    .news-title-link {
+        font-size: 15px;
+        font-weight: 600;
+        color: #1d1d1f;
+        text-decoration: none;
+        line-height: 1.4;
+        display: block;
+        margin-bottom: 12px;
+    }
+
+    [data-bs-theme="dark"] .news-title-link {
+        color: #f5f5f7;
+    }
+
+    .news-title-link:hover {
+        color: #0071e3;
+        text-decoration: underline;
+    }
+
+    /* Kullanıcının yazdığı notu, sanki sarı bir post-it kağıdıymış gibi vurgulu bir alanda gösterdim. */
+    .user-note-area {
+        background: #fffcf0;
+        border-left: 4px solid #f5d76e;
+        padding: 12px;
+        border-radius: 4px;
+        font-size: 13px;
+        color: #555;
+        font-style: italic;
+    }
+
+    [data-bs-theme="dark"] .user-note-area {
+        background: #2a2820;
+        border-left-color: #d4b238;
+        color: #ccc;
+    }
+
+    .card-footer-custom {
+        padding: 12px 15px;
+        font-size: 11px;
+        color: #999;
+        border-top: 1px solid #f0f0f0;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    [data-bs-theme="dark"] .card-footer-custom {
+        border-top-color: #2c2c2e;
+    }
+</style>
+
+<div class="container px-4 notes-container">
+    <h3 class="fw-bold mb-4"> Koleksiyonum ve Notlarım</h3>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5 text-muted mt-5">
+            <p style="font-size: 64px;"></p>
+            <h4>Henüz hiçbir haber kaydetmediniz.</h4>
+            <p>Dünya Basını sayfasına giderek araştırmalarınızı buraya ekleyebilirsiniz.</p>
+            <a asp-action="DunyaBasini" class="btn btn-primary mt-3">Habere Git</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var item in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="saved-card">
+                        <div class="card-header-custom">
+                            <span class="source-badge">@item.Kaynak</span>
+                            <span class="collection-badge">📁 @item.KoleksiyonTuru</span>
+                        </div>
+                        
+                        <div class="card-body-custom">
+                            <a href="@item.Url" target="_blank" class="news-title-link">
+                                @item.Baslik
+                            </a>
+                            
+                            @if (!string.IsNullOrWhiteSpace(item.KullaniciNotu))
+                            {
+                                <div class="user-note-area">
+                                    " @item.KullaniciNotu "
+                                </div>
+                            }
+                        </div>
+
+                        <div class="card-footer-custom">
+                            <span>Kaydedildi: @item.KayitTarihi.ToString("dd MMM yyyy - HH:mm")</span>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
